@@ -1,8 +1,12 @@
-import { Lead, User } from '../../types';
+import { Icon } from '@iconify/react';
+import { useState } from 'react';
+import { Lead, User, UserRole } from '../../types';
 
 interface UserManagementProps {
   users: User[];
   leads: Lead[];
+  activeRole?: UserRole;
+  onAddUser?: (user: User) => void;
 }
 
 const ROLE_BADGE: Record<string, string> = {
@@ -17,53 +21,93 @@ const ROLE_ICON: Record<string, string> = {
   Customer: 'person',
 };
 
-export function UserManagement({ users, leads }: UserManagementProps) {
+export function UserManagement({ users, leads, activeRole = 'Admin', onAddUser }: UserManagementProps) {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    role: 'Advisor' as UserRole,
+  });
+
   const getLeadCount = (userId: string) => leads.filter(l => l.assignedAdvisorId === userId).length;
   const getEnrolledCount = (userId: string) => leads.filter(l => l.assignedAdvisorId === userId && l.status === 'Enrolled').length;
 
   const advisors = users.filter(u => u.role === 'Advisor');
   const admins = users.filter(u => u.role === 'Admin');
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name || !formData.email) return;
+
+    const newUser: User = {
+      id: `usr-${formData.role.toLowerCase()}-${Date.now()}`,
+      name: formData.name,
+      email: formData.email,
+      role: formData.role,
+      avatarUrl: `https://images.unsplash.com/photo-${1507003211169 + Math.floor(Math.random()*10000)}?auto=format&fit=crop&q=80&w=150`
+    };
+
+    if (onAddUser) {
+      onAddUser(newUser);
+    }
+    setShowAddModal(false);
+    setFormData({ name: '', email: '', role: 'Advisor' });
+  };
+
   return (
     <div className="p-6 md:p-10 max-w-[1280px] mx-auto space-y-6">
       {/* Page Header */}
-      <div>
-        <h2 className="font-display font-bold text-2xl md:text-3xl text-on-surface">Users & Staff</h2>
-        <p className="text-sm text-on-surface-variant mt-1">Manage team members, roles, and performance.</p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display font-bold text-2xl md:text-3xl text-on-surface">Users & Staff</h2>
+          <p className="text-sm text-on-surface-variant mt-1">Manage team members, roles, and performance in Supabase.</p>
+        </div>
+
+        {activeRole === 'Admin' && (
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="bg-primary text-on-primary hover:bg-trust-blue-deep py-2 px-4 rounded-md text-sm font-medium flex items-center gap-2 transition-colors self-start md:self-auto"
+          >
+            <Icon icon="material-symbols:person-add" className="text-[18px]" />
+            Add Staff Member
+          </button>
+        )}
       </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Stats Strip */}
+      <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-xl overflow-hidden shadow-sm flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-outline-variant/30">
         {[
-          { label: 'Total Staff', value: users.length, icon: 'group', color: 'bg-primary/10 text-primary' },
-          { label: 'Advisors', value: advisors.length, icon: 'support_agent', color: 'bg-secondary-fixed/30 text-secondary' },
-          { label: 'Admins', value: admins.length, icon: 'admin_panel_settings', color: 'bg-primary-fixed text-primary' },
-          { label: 'Total Leads', value: leads.length, icon: 'people', color: 'bg-tertiary-fixed/40 text-tertiary' },
-        ].map(({ label, value, icon, color }) => (
-          <div key={label} className="bg-surface-container-lowest rounded-xl p-5 shadow-ambient border border-outline-variant/20">
-            <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${color}`}>
-              <span className="material-symbols-outlined">{icon}</span>
+          { label: 'Total Staff', value: users.length, icon: 'group' },
+          { label: 'Advisors', value: advisors.length, icon: 'support-agent' },
+          { label: 'Admins', value: admins.length, icon: 'admin-panel-settings' },
+          { label: 'Total Leads', value: leads.length, icon: 'people' },
+        ].map(({ label, value, icon }) => (
+          <div key={label} className="flex-1 p-5 flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">{label}</p>
+              <p className="font-display font-bold text-2xl text-on-surface">{value}</p>
             </div>
-            <p className="text-xs text-on-surface-variant font-semibold uppercase tracking-wider">{label}</p>
-            <p className="font-display font-bold text-3xl text-on-surface mt-1">{value}</p>
+            <div className="w-8 h-8 rounded-md bg-surface-gray flex items-center justify-center text-on-surface-variant border border-outline-variant/50">
+              <Icon icon={`material-symbols:${icon}`} className="text-[18px]" />
+            </div>
           </div>
         ))}
       </div>
 
       {/* All Users Table */}
-      <div className="bg-surface-container-lowest rounded-xl shadow-ambient border border-outline-variant/20 overflow-hidden">
-        <div className="border-b border-surface-variant px-6 py-4">
+      <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm overflow-hidden">
+        <div className="border-b border-outline-variant/30 px-6 py-4">
           <h3 className="font-semibold text-sm text-on-surface">Team Directory</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/50">
-                <th className="py-4 px-6 text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Name</th>
-                <th className="py-4 px-6 text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Email</th>
-                <th className="py-4 px-6 text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Role</th>
-                <th className="py-4 px-6 text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Leads Assigned</th>
-                <th className="py-4 px-6 text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Enrolled</th>
+              <tr className="bg-surface-gray/30 border-b border-outline-variant/40">
+                <th className="py-3 px-6 text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Name</th>
+                <th className="py-3 px-6 text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Email</th>
+                <th className="py-3 px-6 text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Role</th>
+                <th className="py-3 px-6 text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Leads Assigned</th>
+                <th className="py-3 px-6 text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Enrolled</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/30">
@@ -71,33 +115,33 @@ export function UserManagement({ users, leads }: UserManagementProps) {
                 const initials = user.name.split(' ').map(n => n[0]).join('').slice(0, 2);
                 return (
                   <tr key={user.id} className="hover:bg-surface-gray/50 transition-colors">
-                    <td className="py-4 px-6">
+                    <td className="py-3 px-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-primary-fixed-dim text-primary flex items-center justify-center font-semibold text-sm shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-surface-gray border border-outline-variant/50 text-on-surface-variant flex items-center justify-center font-bold text-[11px] shrink-0">
                           {initials}
                         </div>
-                        <span className="font-semibold text-sm text-on-surface">{user.name}</span>
+                        <span className="font-medium text-sm text-on-surface">{user.name}</span>
                       </div>
                     </td>
-                    <td className="py-4 px-6 text-sm text-on-surface-variant">{user.email}</td>
-                    <td className="py-4 px-6">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${ROLE_BADGE[user.role] || 'bg-surface-container text-on-surface-variant'}`}>
-                        <span className="material-symbols-outlined text-[14px]">{ROLE_ICON[user.role] || 'person'}</span>
+                    <td className="py-3 px-6 text-[12px] text-on-surface-variant">{user.email}</td>
+                    <td className="py-3 px-6">
+                      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[10px] font-bold tracking-wide uppercase ${ROLE_BADGE[user.role] || 'border-outline-variant/40 text-on-surface-variant'}`}>
+                        <Icon icon={`material-symbols:${ROLE_ICON[user.role] || 'person'}`} className="text-[12px]" />
                         {user.role}
                       </span>
                     </td>
-                    <td className="py-4 px-6 text-sm text-on-surface">
+                    <td className="py-3 px-6 text-sm text-on-surface">
                       {user.role === 'Advisor' ? (
-                        <span className="font-semibold">{getLeadCount(user.id)}</span>
+                        <span className="font-medium">{getLeadCount(user.id)}</span>
                       ) : (
-                        <span className="text-on-surface-variant">—</span>
+                        <span className="text-on-surface-variant">-</span>
                       )}
                     </td>
-                    <td className="py-4 px-6 text-sm text-on-surface">
+                    <td className="py-3 px-6 text-sm text-on-surface">
                       {user.role === 'Advisor' ? (
-                        <span className="font-semibold text-success-green">{getEnrolledCount(user.id)}</span>
+                        <span className="font-medium text-success-green">{getEnrolledCount(user.id)}</span>
                       ) : (
-                        <span className="text-on-surface-variant">—</span>
+                        <span className="text-on-surface-variant">-</span>
                       )}
                     </td>
                   </tr>
@@ -120,9 +164,9 @@ export function UserManagement({ users, leads }: UserManagementProps) {
               const initials = advisor.name.split(' ').map(n => n[0]).join('').slice(0, 2);
 
               return (
-                <div key={advisor.id} className="bg-surface-container-lowest rounded-xl shadow-ambient border border-outline-variant/20 p-6">
+                <div key={advisor.id} className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 p-6">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-full bg-primary-fixed-dim text-primary flex items-center justify-center font-semibold">
+                    <div className="w-10 h-10 rounded-full bg-surface-gray border border-outline-variant/50 text-on-surface-variant flex items-center justify-center font-bold text-xs">
                       {initials}
                     </div>
                     <div>
@@ -157,6 +201,64 @@ export function UserManagement({ users, leads }: UserManagementProps) {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Add Staff Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-trust-blue-deep/40 backdrop-blur-sm">
+          <div className="bg-surface-container-lowest rounded-2xl shadow-xl w-full max-w-md p-6 border border-outline-variant">
+            <div className="flex justify-between items-center mb-4 border-b border-outline-variant/30 pb-3">
+              <h3 className="font-display font-bold text-lg text-on-surface">Add Staff Member</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-on-surface-variant hover:text-primary">
+                <Icon icon="material-symbols:close" className="text-xl" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-on-surface-variant mb-1">Full Name</label>
+                <input
+                  type="text" required
+                  value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Jane Smith"
+                  className="w-full p-2.5 rounded-lg border border-outline-variant/50 text-sm focus:border-primary focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-on-surface-variant mb-1">Email Address</label>
+                <input
+                  type="email" required
+                  value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="jane.s@securelife.com"
+                  className="w-full p-2.5 rounded-lg border border-outline-variant/50 text-sm focus:border-primary focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-on-surface-variant mb-1">Role</label>
+                <select
+                  value={formData.role} onChange={e => setFormData({ ...formData, role: e.target.value as UserRole })}
+                  className="w-full p-2.5 rounded-lg border border-outline-variant/50 text-sm focus:border-primary focus:outline-none"
+                >
+                  <option value="Advisor">Advisor</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button" onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 text-sm font-medium text-on-surface-variant border border-outline-variant/50 rounded-lg hover:bg-surface-gray"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-sm font-medium bg-primary text-on-primary rounded-lg hover:bg-trust-blue-deep"
+                >
+                  Save Staff Member
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

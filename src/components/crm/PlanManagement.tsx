@@ -1,8 +1,10 @@
+import { Icon } from '@iconify/react';
 import { useState } from 'react';
-import { InsurancePlan, PlanTier } from '../../types';
+import { InsurancePlan, PlanTier, UserRole } from '../../types';
 
 interface PlanManagementProps {
   plans: InsurancePlan[];
+  activeRole?: UserRole;
   onAddPlan: (plan: InsurancePlan) => void;
   onUpdatePlan: (plan: InsurancePlan) => void;
   onDeletePlan: (planId: string) => void;
@@ -26,7 +28,7 @@ const TIER_COLORS: Record<PlanTier, string> = {
   Premium: 'bg-secondary-fixed text-on-secondary-fixed',
 };
 
-export function PlanManagement({ plans, onAddPlan, onUpdatePlan, onDeletePlan }: PlanManagementProps) {
+export function PlanManagement({ plans, activeRole = 'Admin', onAddPlan, onUpdatePlan, onDeletePlan }: PlanManagementProps) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -83,18 +85,23 @@ export function PlanManagement({ plans, onAddPlan, onUpdatePlan, onDeletePlan }:
       {/* Page Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="font-display font-bold text-2xl md:text-3xl text-on-surface">Plan Management</h2>
-          <p className="text-sm text-on-surface-variant mt-1">Manage and configure insurance plan tiers.</p>
+          <div className="flex items-center gap-2">
+            <h2 className="font-display font-bold text-2xl md:text-3xl text-on-surface">Plan Management</h2>
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+              Role: {activeRole}
+            </span>
+          </div>
+          <p className="text-sm text-on-surface-variant mt-1">Configure and manage insurance plan offerings in Supabase.</p>
         </div>
       </div>
 
       {/* Bento Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Plans List — 2 cols */}
+        {/* Plans List - 2 cols */}
         <div className="lg:col-span-2 space-y-4">
           {/* Search */}
           <div className="relative">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+            <Icon icon="material-symbols:search" className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]" />
             <input
               type="text"
               value={search}
@@ -106,15 +113,15 @@ export function PlanManagement({ plans, onAddPlan, onUpdatePlan, onDeletePlan }:
 
           {filteredPlans.length === 0 ? (
             <div className="text-center py-12 text-on-surface-variant bg-surface-container-lowest rounded-xl border border-outline-variant/20">
-              <span className="material-symbols-outlined text-4xl block mb-2 opacity-30">description_off</span>
+              <Icon icon="material-symbols:description-off" className="text-4xl block mb-2 opacity-30" />
               No plans found.
             </div>
           ) : (
             filteredPlans.map(plan => (
               <div
                 key={plan.id}
-                className={`bg-surface-container-lowest rounded-2xl shadow-ambient border p-6 relative overflow-hidden group transition-all hover:shadow-interactive ${
-                  plan.popular ? 'border-secondary-fixed' : 'border-outline-variant/30'
+                className={`bg-surface-container-lowest rounded-xl shadow-sm border p-6 relative overflow-hidden group transition-all hover:border-primary/50 ${
+                  plan.popular ? 'border-secondary' : 'border-outline-variant/40'
                 }`}
               >
                 {plan.popular && (
@@ -150,31 +157,34 @@ export function PlanManagement({ plans, onAddPlan, onUpdatePlan, onDeletePlan }:
                   ))}
                 </div>
 
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => handleEdit(plan)}
-                    className="flex-1 bg-surface-container hover:bg-surface-container-high text-primary text-sm font-semibold py-2 rounded-lg transition-colors border border-transparent hover:border-primary/20"
-                  >
-                    Edit Tier
-                  </button>
-                  <button
-                    onClick={() => onDeletePlan(plan.id)}
-                    className="w-10 h-10 rounded-lg border border-outline-variant hover:border-error hover:text-error hover:bg-error-container/10 flex items-center justify-center transition-colors text-on-surface-variant"
-                    title="Delete Plan"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">delete</span>
-                  </button>
-                </div>
+                {activeRole === 'Admin' && (
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => handleEdit(plan)}
+                      className="flex-1 bg-surface-container hover:bg-surface-container-high text-primary text-sm font-semibold py-2 rounded-lg transition-colors border border-transparent hover:border-primary/20"
+                    >
+                      Edit Tier
+                    </button>
+                    <button
+                      onClick={() => onDeletePlan(plan.id)}
+                      className="w-10 h-10 rounded-lg border border-outline-variant hover:border-error hover:text-error hover:bg-error-container/10 flex items-center justify-center transition-colors text-on-surface-variant"
+                      title="Delete Plan"
+                    >
+                      <Icon icon="material-symbols:delete" className="text-[20px]" />
+                    </button>
+                  </div>
+                )}
               </div>
             ))
           )}
         </div>
 
-        {/* Add/Edit Form — 1 col sticky */}
+        {/* Add/Edit Form for Admin OR Reference Card for Advisor */}
         <div className="lg:col-span-1">
-          <div className="bg-surface-container-lowest rounded-2xl shadow-ambient border border-outline-variant/20 p-6 sticky top-6">
+          {activeRole === 'Admin' ? (
+            <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 p-6 sticky top-6">
             <div className="flex items-center gap-2 mb-6 border-b border-outline-variant pb-4">
-              <span className="material-symbols-outlined text-primary">{editingId ? 'edit' : 'add_circle'}</span>
+              <Icon icon={`material-symbols:${editingId ? 'edit' : 'add_circle'}`} className="text-primary" />
               <h4 className="font-display font-bold text-lg text-trust-blue-deep">
                 {editingId ? 'Edit Plan Tier' : 'Create New Tier'}
               </h4>
@@ -247,8 +257,8 @@ export function PlanManagement({ plans, onAddPlan, onUpdatePlan, onDeletePlan }:
               </div>
 
               <div className="pt-3 border-t border-outline-variant/30 flex gap-2">
-                <button type="submit" className="flex-1 btn-primary flex items-center justify-center gap-2 py-3">
-                  <span className="material-symbols-outlined text-[18px]">save</span>
+                <button type="submit" className="flex-1 bg-surface-gray border border-outline-variant/60 hover:bg-surface-container transition-colors py-2 rounded-md text-sm font-medium flex items-center justify-center gap-2">
+                  <Icon icon="material-symbols:save" className="text-[16px]" />
                   {editingId ? 'Update Plan' : 'Save Plan Tier'}
                 </button>
                 {editingId && (
@@ -260,6 +270,21 @@ export function PlanManagement({ plans, onAddPlan, onUpdatePlan, onDeletePlan }:
               </div>
             </form>
           </div>
+          ) : (
+            <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 p-6 sticky top-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-outline-variant pb-4 text-primary font-bold">
+                <Icon icon="material-symbols:info" className="text-xl" />
+                <h4>Advisor Policy Reference</h4>
+              </div>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                As an Advisor, you have read-only reference access to live insurance plans and eligibility rules.
+              </p>
+              <div className="p-3 bg-surface-gray rounded-lg text-xs space-y-1">
+                <p className="font-semibold text-on-surface">Need a plan modification?</p>
+                <p className="text-on-surface-variant">Contact your Administrator to request adjustments to policy terms, coverage caps, or monthly rates.</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

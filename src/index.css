@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+    overflow-x: hidden;
+  }
+
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: #F8FAFC;
@@ -14,17 +20,17 @@
     font-family: 'Manrope', sans-serif;
   }
 
-  .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    font-size: 24px;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .material-symbols-outlined.filled {
-    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  /* Prevent iOS Safari input focus auto-zoom & layout shifts when virtual keyboard appears */
+  @media (max-width: 767px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="tel"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 }
 
@@ -69,8 +75,8 @@
 
   /* ── Input Focus Style ────────────────────────────── */
   .input-field {
-    @apply w-full h-12 px-4 rounded-lg border border-outline-variant bg-surface-gray text-body-md
-           focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none transition-all;
+    @apply w-full h-14 px-5 rounded-xl bg-surface-gray/80 text-base md:text-sm border-none shadow-[inset_0_1px_3px_rgba(15,46,90,0.04)]
+           focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all;
   }
 
   /* ── Card Styles ──────────────────────────────────── */
@@ -122,6 +128,7 @@
   /* ── Custom Scrollbar ─────────────────────────────── */
   .custom-scroll::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
   }
   .custom-scroll::-webkit-scrollbar-track {
     background: #F8FAFC;
@@ -129,5 +136,14 @@
   .custom-scroll::-webkit-scrollbar-thumb {
     background-color: #c3c6d2;
     border-radius: 20px;
+  }
+
+  /* ── Hidden Scrollbar ─────────────────────────────── */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }

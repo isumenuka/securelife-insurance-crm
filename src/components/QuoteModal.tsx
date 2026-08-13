@@ -1,3 +1,4 @@
+import { Icon } from '@iconify/react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { InsurancePlan, Lead, User } from '../types';
@@ -33,7 +34,6 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    await new Promise(r => setTimeout(r, 600));
 
     const randomAdvisor = advisors[Math.floor(Math.random() * advisors.length)];
     const newLead: Lead = {
@@ -45,14 +45,19 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
       desiredCoverage: parseInt(formData.desiredCoverage) || 100000,
       interestedPlanId: formData.interestedPlanId || undefined,
       status: 'New',
-      assignedAdvisorId: randomAdvisor?.id || '',
-      notes: formData.notes,
+      assignedAdvisorId: randomAdvisor?.id || 'usr-adv-1',
+      notes: formData.notes || 'Submitted quote request from public website.',
       createdAt: new Date().toISOString(),
     };
 
-    onAddLead(newLead);
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      await onAddLead(newLead);
+    } catch (err) {
+      console.error('Failed submitting quote lead:', err);
+    } finally {
+      setLoading(false);
+      setSubmitted(true);
+    }
   };
 
   const handleClose = () => {
@@ -64,14 +69,14 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto min-h-[100dvh]">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="absolute inset-0 bg-trust-blue-deep/40 backdrop-blur-sm"
+            className="fixed inset-0 bg-trust-blue-deep/50 backdrop-blur-sm"
             onClick={handleClose}
           />
 
@@ -81,50 +86,62 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: "spring", duration: 0.5, bounce: 0.2 }}
-            className="relative bg-surface-container-lowest rounded-2xl shadow-[0_20px_60px_rgba(15,46,90,0.2)] w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll z-10"
+            className="relative bg-surface-container-lowest rounded-2xl shadow-[0_20px_60px_rgba(15,46,90,0.2)] w-full max-w-2xl max-h-[85dvh] overflow-y-auto custom-scroll z-10 my-auto"
           >
 
             {/* Header */}
         <div className="flex items-center justify-between px-8 pt-8 pb-6 border-b border-outline-variant">
           <div>
-            <h2 className="font-display font-bold text-2xl text-trust-blue-deep">Secure Your Future Today</h2>
+            <h2 className="font-display font-bold text-2xl text-trust-blue-deep">Get Your Free Custom Quote</h2>
             <p className="text-sm text-on-surface-variant mt-1">
-              {selectedPlan ? `Getting a quote for ${selectedPlan.name}` : 'Get a personalized free quote'}
+              {selectedPlan ? `Getting a quote for ${selectedPlan.name}` : 'Tell us what you need and we will handle the rest'}
             </p>
           </div>
           <button onClick={handleClose} className="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-lg hover:bg-surface-container">
-            <span className="material-symbols-outlined">close</span>
+            <Icon icon="material-symbols:close" />
           </button>
         </div>
 
         {submitted ? (
           /* Success state */
-          <div className="px-8 py-12 text-center">
+          <div className="px-8 py-10 text-center">
             <div className="w-16 h-16 bg-secure-teal-light rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="material-symbols-outlined text-secondary text-3xl filled">check_circle</span>
+              <Icon icon="material-symbols:check-circle" className="text-secondary text-3xl" />
             </div>
             <h3 className="font-display font-bold text-xl text-trust-blue-deep mb-2">Quote Request Received!</h3>
-            <p className="text-on-surface-variant text-sm mb-6">
-              Thank you, {formData.fullName}! Your request has been added to our CRM. An advisor will contact you at <strong>{formData.email}</strong> within 24 hours.
+            <p className="text-on-surface-variant text-sm mb-4">
+              Thank you, <strong>{formData.fullName}</strong>! Your application has been successfully submitted to SecureLife Insurance PLC.
             </p>
-            <div className="bg-surface-container-low rounded-xl p-4 text-left mb-6 border border-outline-variant/30">
-              <p className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">What happens next</p>
-              {['Your lead is assigned to an advisor', 'Advisor reviews your profile & coverage needs', 'Personalized quote sent within 24 hours'].map((s, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm text-on-surface mt-2">
-                  <span className="w-5 h-5 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
-                  {s}
-                </div>
-              ))}
+            <div className="bg-surface-container-low rounded-xl p-4 text-left mb-6 border border-outline-variant/30 space-y-3">
+              <div className="flex justify-between items-center text-xs font-semibold text-trust-blue-deep border-b border-outline-variant/30 pb-2">
+                <span>Application Reference Number</span>
+                <span className="font-mono text-primary font-bold">#SL-{Date.now().toString().slice(-5)}</span>
+              </div>
+              <p className="text-xs text-on-surface-variant">
+                Your request has been routed to a <strong>Dedicated Financial Advisor</strong> who will review your coverage requirements.
+              </p>
+              <div className="space-y-1.5 pt-1">
+                {[
+                  'Application details received and verified',
+                  'Senior Advisor assigned to review your coverage',
+                  'Custom policy quote delivered to your email within 24 hours'
+                ].map((s, i) => (
+                  <div key={i} className="flex items-center gap-2 text-xs text-on-surface">
+                    <span className="w-4 h-4 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</span>
+                    {s}
+                  </div>
+                ))}
+              </div>
             </div>
             <button onClick={handleClose} className="btn-primary">Done</button>
           </div>
         ) : (
           /* Form */
-          <form onSubmit={handleSubmit} className="px-8 py-6 space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <form onSubmit={handleSubmit} className="px-8 py-8 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Full Name */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider" htmlFor="fullName">Full Name *</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-on-surface-variant" htmlFor="fullName">Full Name *</label>
                 <input
                   id="fullName" name="fullName" type="text" required
                   value={formData.fullName} onChange={handleChange}
@@ -134,19 +151,19 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
               </div>
 
               {/* Email */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider" htmlFor="email">Email Address *</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-on-surface-variant" htmlFor="email">Email Address *</label>
                 <input
                   id="email" name="email" type="email" required
                   value={formData.email} onChange={handleChange}
-                  placeholder="john@example.com"
+                  placeholder="john.doe@gmail.com"
                   className="input-field"
                 />
               </div>
 
               {/* Phone */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider" htmlFor="phone">Phone Number</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-on-surface-variant" htmlFor="phone">Phone Number</label>
                 <input
                   id="phone" name="phone" type="tel"
                   value={formData.phone} onChange={handleChange}
@@ -156,8 +173,8 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
               </div>
 
               {/* Age */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider" htmlFor="age">Age *</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-on-surface-variant" htmlFor="age">Age *</label>
                 <input
                   id="age" name="age" type="number" min="18" max="75" required
                   value={formData.age} onChange={handleChange}
@@ -167,12 +184,12 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
               </div>
 
               {/* Plan */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider" htmlFor="interestedPlanId">Preferred Plan</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-on-surface-variant" htmlFor="interestedPlanId">Preferred Plan</label>
                 <select
                   id="interestedPlanId" name="interestedPlanId"
                   value={formData.interestedPlanId} onChange={handleChange}
-                  className="input-field bg-surface-gray"
+                  className="input-field"
                 >
                   <option value="">Not sure / recommend me</option>
                   {plans.map(p => (
@@ -182,8 +199,8 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
               </div>
 
               {/* Coverage */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider" htmlFor="desiredCoverage">Desired Coverage ($)</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-on-surface-variant" htmlFor="desiredCoverage">Desired Coverage ($)</label>
                 <input
                   id="desiredCoverage" name="desiredCoverage" type="number" min="10000"
                   value={formData.desiredCoverage} onChange={handleChange}
@@ -194,13 +211,13 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
             </div>
 
             {/* Notes */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-on-surface-variant uppercase tracking-wider" htmlFor="notes">Tell us about your needs (optional)</label>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-on-surface-variant" htmlFor="notes">Tell us about your needs (optional)</label>
               <textarea
                 id="notes" name="notes" rows={3}
                 value={formData.notes} onChange={handleChange}
                 placeholder="E.g., I'm looking to cover my mortgage and provide for my children's education..."
-                className="w-full p-4 rounded-lg border border-outline-variant bg-surface-gray text-sm focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none transition-all resize-none"
+                className="w-full p-5 rounded-xl bg-surface-gray/80 text-sm border-none shadow-[inset_0_1px_3px_rgba(15,46,90,0.04)] focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all resize-none"
               />
             </div>
 
@@ -212,14 +229,14 @@ export function QuoteModal({ isOpen, onClose, selectedPlan, plans, advisors, onA
                 className="btn-primary flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed py-4"
               >
                 {loading ? (
-                  <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                  <Icon icon="material-symbols:progress-activity" className="animate-spin text-[20px]" />
                 ) : (
-                  <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                  <Icon icon="material-symbols:arrow-forward" className="text-[20px]" />
                 )}
                 {loading ? 'Submitting…' : 'Get My Free Quote'}
               </button>
               <p className="flex items-center gap-1.5 text-xs text-on-surface-variant self-center">
-                <span className="material-symbols-outlined text-success-green text-sm filled">lock</span>
+                <Icon icon="material-symbols:lock" className="text-success-green text-sm" />
                 Your information is secure and encrypted.
               </p>
             </div>

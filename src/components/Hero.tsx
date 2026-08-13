@@ -1,3 +1,4 @@
+import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
 
 interface HeroProps {
@@ -27,48 +28,41 @@ export function Hero({ onOpenQuote, onGoToCalculator }: HeroProps) {
           className="w-full md:w-1/2 flex flex-col gap-6 text-center md:text-left"
         >
           <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="inline-flex items-center gap-2 bg-secure-teal-light text-secondary px-3 py-1.5 rounded-full text-xs font-semibold self-center md:self-start border border-secondary/20">
-            <span className="material-symbols-outlined text-[16px] filled">verified_user</span>
-            A+ Rated — Trusted by 2.5M+ Families
+            <Icon icon="material-symbols:verified-user" className="text-[16px]" />
+            98.4% Claim Payout Rate · Over 250,000 Active Policies
           </motion.div>
 
           <motion.h1 variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="font-display font-bold text-[2.5rem] md:text-[3rem] leading-tight text-trust-blue-deep tracking-tight">
-            Protecting What<br className="hidden md:block" /> Matters Most
+            Life Insurance<br className="hidden md:block" /> Without the Hassle
           </motion.h1>
 
           <motion.p variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="text-lg text-on-surface-variant leading-relaxed max-w-xl mx-auto md:mx-0">
-            Secure your family's future with modern, reliable life insurance tailored to your unique journey. Professional trust meets approachable security.
+            Clear policies, locked-in monthly rates, and no surprise fine print. Get your family covered in under 5 minutes with real support when you need it.
           </motion.p>
 
           <motion.div variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }} className="flex flex-col sm:flex-row gap-4 mt-2 justify-center md:justify-start">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
               onClick={onOpenQuote}
               className="btn-primary flex items-center justify-center gap-2 text-base py-4"
             >
-              <span className="material-symbols-outlined text-[20px]">edit_note</span>
+              <Icon icon="material-symbols:edit-note" className="text-[20px]" />
               Get a Free Quote
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
               onClick={onGoToCalculator}
               className="btn-outline flex items-center justify-center gap-2 text-base py-4"
             >
-              <span className="material-symbols-outlined text-[20px]">calculate</span>
+              <Icon icon="material-symbols:calculate" className="text-[20px]" />
               Explore Plans
-            </button>
+            </motion.button>
           </motion.div>
 
-          {/* Trust badges */}
-          <motion.div variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }} className="flex flex-wrap items-center gap-4 justify-center md:justify-start mt-2">
-            {[
-              { icon: 'shield_person', label: 'A+ Rated' },
-              { icon: 'support_agent', label: '24/7 Support' },
-              { icon: 'verified', label: '98% Claims Paid' },
-            ].map(({ icon, label }) => (
-              <div key={label} className="flex items-center gap-1.5 text-sm text-on-surface-variant">
-                <span className="material-symbols-outlined text-secondary text-[18px] filled">{icon}</span>
-                {label}
-              </div>
-            ))}
-          </motion.div>
         </motion.div>
 
         {/* Right: Image + floating badge */}
@@ -91,20 +85,25 @@ export function Hero({ onOpenQuote, onGoToCalculator }: HeroProps) {
           </div>
 
           {/* Floating A+ badge */}
-          <div className="absolute -bottom-5 -left-4 bg-surface-container-lowest p-4 rounded-2xl shadow-interactive border border-outline-variant/30 flex items-center gap-3">
+          <motion.div
+            whileHover={{ y: -4 }}
+            transition={{ duration: 0.2 }}
+            className="absolute -bottom-5 -left-4 bg-surface-container-lowest p-4 rounded-2xl shadow-interactive border border-outline-variant/30 flex items-center gap-3"
+          >
             <div className="bg-secure-teal-light text-secondary p-2 rounded-full">
-              <span className="material-symbols-outlined filled">shield_person</span>
+              <Icon icon="material-symbols:shield-person" />
             </div>
             <div>
               <p className="font-semibold text-sm text-trust-blue-deep">A+ Rated</p>
               <p className="text-xs text-on-surface-variant">Financial Strength</p>
             </div>
-          </div>
+          </motion.div>
 
           {/* Floating stat */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
+            whileHover={{ scale: 1.05 }}
             transition={{ delay: 0.3, duration: 0.4 }}
             className="absolute -top-4 -right-4 bg-trust-blue-deep px-4 py-3 rounded-2xl shadow-interactive text-on-primary"
           >
@@ -114,22 +113,48 @@ export function Hero({ onOpenQuote, onGoToCalculator }: HeroProps) {
         </motion.div>
       </div>
 
-      {/* Stats bar */}
-      <div className="max-w-[1280px] mx-auto px-4 md:px-10 mt-16 relative z-10">
-        <div className="bg-trust-blue-deep rounded-2xl px-8 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      {/* Stats bar with scroll-trigger */}
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-60px" }}
+        variants={{
+          hidden: { opacity: 0, y: 35 },
+          visible: {
+            opacity: 1,
+            y: 0,
+            transition: {
+              duration: 0.6,
+              ease: "easeOut",
+              staggerChildren: 0.12
+            }
+          }
+        }}
+        className="max-w-[1280px] mx-auto px-4 md:px-10 mt-16 relative z-10"
+      >
+        <div className="bg-trust-blue-deep rounded-2xl px-8 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-center shadow-lg border border-white/10">
           {[
             { value: '2.5M+', label: 'Families Protected' },
             { value: '98%', label: 'Claims Paid' },
             { value: '50+', label: 'Years Experience' },
             { value: '24/7', label: 'Support Access' },
           ].map(({ value, label }) => (
-            <div key={label} className="flex flex-col gap-1">
-              <span className="font-display font-bold text-3xl text-secondary-fixed">{value}</span>
-              <span className="text-sm text-on-primary/70 font-medium">{label}</span>
-            </div>
+            <motion.div
+              key={label}
+              variants={{
+                hidden: { opacity: 0, y: 20, scale: 0.9 },
+                visible: { opacity: 1, y: 0, scale: 1 }
+              }}
+              whileHover={{ scale: 1.08, y: -2 }}
+              transition={{ type: "spring", stiffness: 350, damping: 18 }}
+              className="flex flex-col gap-1 cursor-default py-1"
+            >
+              <span className="font-display font-bold text-3xl md:text-4xl text-secondary-fixed tracking-tight">{value}</span>
+              <span className="text-xs md:text-sm text-on-primary/75 font-medium">{label}</span>
+            </motion.div>
           ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

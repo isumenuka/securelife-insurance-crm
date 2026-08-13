@@ -1,3 +1,4 @@
+import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
 import { InsurancePlan } from '../types';
 
@@ -8,12 +9,12 @@ interface PlansGridProps {
 
 const TIER_CONFIG = {
   Basic: {
-    icon: 'family_home',
+    icon: 'shield',
     iconBg: 'bg-primary-fixed text-primary',
     recommended: false,
   },
   Gold: {
-    icon: 'medical_services',
+    icon: 'medical-services',
     iconBg: 'bg-secure-teal-light text-secondary',
     recommended: true,
   },
@@ -29,24 +30,31 @@ export function PlansGrid({ plans, onOpenQuote }: PlansGridProps) {
     <section id="plans-section" className="py-20 bg-surface-gray">
       <div className="max-w-[1280px] mx-auto px-4 md:px-10">
         {/* Section Header */}
-        <div className="text-center mb-14">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="text-center mb-14"
+        >
           <h2 className="font-display font-bold text-3xl md:text-4xl text-trust-blue-deep mb-4">
-            Choose Your Protection
+            Simple, Transparent Plans
           </h2>
           <p className="text-lg text-on-surface-variant max-w-2xl mx-auto">
-            Find the perfect plan for your lifestyle. All plans are available for individuals aged 18–65.
+            Choose the right coverage level for your stage in life. Guaranteed monthly premiums with zero hidden fees.
           </p>
-        </div>
+        </motion.div>
 
         {/* Plans Grid */}
         <motion.div
           initial="hidden"
-          animate="visible"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-50px" }}
           variants={{
             hidden: { opacity: 0 },
             visible: {
               opacity: 1,
-              transition: { staggerChildren: 0.1 }
+              transition: { staggerChildren: 0.15 }
             }
           }}
           className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch"
@@ -57,7 +65,8 @@ export function PlansGrid({ plans, onOpenQuote }: PlansGridProps) {
 
             return (
               <motion.div
-                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                variants={{ hidden: { opacity: 0, y: 25 }, visible: { opacity: 1, y: 0 } }}
+                whileHover={{ y: -6, transition: { type: "spring", stiffness: 300, damping: 20 } }}
                 key={plan.id}
                 className={`relative flex flex-col bg-surface-container-lowest rounded-2xl p-8 shadow-ambient transition-all duration-300 hover:shadow-interactive ${
                   isRecommended
@@ -67,19 +76,23 @@ export function PlansGrid({ plans, onOpenQuote }: PlansGridProps) {
               >
                 {/* Recommended badge */}
                 {isRecommended && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-secondary text-on-secondary text-xs font-semibold px-4 py-1 rounded-full uppercase tracking-wider">
+                  <motion.div
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                    className="absolute -top-4 left-1/2 -translate-x-1/2 bg-secondary text-on-secondary text-xs font-semibold px-4 py-1 rounded-full uppercase tracking-wider shadow-sm"
+                  >
                     Most Popular
-                  </div>
+                  </motion.div>
                 )}
 
                 {/* Icon */}
                 <div className={`h-12 w-12 rounded-xl flex items-center justify-center mb-6 ${cfg.iconBg}`}>
-                  <span className="material-symbols-outlined filled">{cfg.icon}</span>
+                  <Icon icon={`material-symbols:${cfg.icon}`} />
                 </div>
 
                 {/* Plan Name & Tier */}
                 <div className="mb-2">
-                  <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">{plan.tier} Plan</span>
                   <h3 className="font-display font-bold text-xl text-trust-blue-deep mt-1">{plan.name}</h3>
                   <p className="text-sm text-on-surface-variant mt-1 h-10">{plan.tagline}</p>
                 </div>
@@ -90,36 +103,50 @@ export function PlansGrid({ plans, onOpenQuote }: PlansGridProps) {
                     <span className="font-display font-bold text-3xl text-primary">
                       ${plan.monthlyPremium}
                     </span>
-                    <span className="text-sm text-on-surface-variant">/month</span>
+                    <span className="text-sm text-on-surface-variant font-medium">/month</span>
                   </div>
-                  <p className="text-xs text-on-surface-variant mt-1">
-                    Up to ${(plan.maxCoverage / 1000).toFixed(0)}k coverage · Ages {plan.minAge}–{plan.maxAge}
+                  <p className="text-xs text-on-surface-variant mt-1 font-medium">
+                    Up to ${(plan.maxCoverage / 1000).toFixed(0)}k total coverage
                   </p>
                 </div>
 
-                {/* Features */}
-                <ul className="flex-1 space-y-3 mb-8">
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-start gap-3 text-sm text-on-surface">
-                      <span className={`material-symbols-outlined text-[20px] shrink-0 filled ${isRecommended ? 'text-secondary' : 'text-success-green'}`}>
-                        check_circle
-                      </span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+                {/* Key parameters */}
+                <div className="space-y-3 mb-8 flex-1">
+                  <div className="flex items-center gap-2 text-xs text-on-surface-variant">
+                    <Icon icon="material-symbols:badge" className="text-secondary text-base shrink-0" />
+                    <span>Eligible Ages: <strong className="text-on-surface">{plan.minAge} - {plan.maxAge} years</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-on-surface-variant">
+                    <Icon icon="material-symbols:schedule" className="text-secondary text-base shrink-0" />
+                    <span>Guaranteed Term: <strong className="text-on-surface">{plan.policyTermYears} years locked rate</strong></span>
+                  </div>
 
-                {/* CTA */}
-                <button
+                  <p className="text-xs font-semibold text-trust-blue-deep pt-2">Includes:</p>
+                  <ul className="space-y-2">
+                    {plan.features.map((feat, idx) => (
+                      <li key={idx} className="flex items-center gap-2 text-sm text-on-surface">
+                        <Icon icon="material-symbols:check-circle" className="text-secondary text-base shrink-0" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* CTA Button */}
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
                   onClick={() => onOpenQuote(plan)}
-                  className={`w-full py-3 rounded-lg font-semibold text-sm transition-all mt-auto ${
+                  className={`w-full py-3.5 rounded-lg font-semibold text-sm transition-all text-center flex items-center justify-center gap-2 ${
                     isRecommended
-                      ? 'bg-primary text-on-primary hover:bg-trust-blue-deep shadow-interactive'
-                      : 'border-2 border-primary text-primary hover:bg-primary-fixed/60'
+                      ? 'bg-secondary text-on-secondary hover:bg-secondary/90 shadow-md'
+                      : 'bg-surface-gray hover:bg-surface-container text-primary border border-outline-variant/60'
                   }`}
                 >
-                  Select {plan.tier}
-                </button>
+                  <Icon icon="material-symbols:edit-note" className="text-lg" />
+                  Select {plan.name}
+                </motion.button>
               </motion.div>
             );
           })}
