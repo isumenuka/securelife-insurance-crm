@@ -1,6 +1,6 @@
-# Prompt Documentation — SecureLife Insurance CRM System
+# Prompt Documentation: SecureLife Insurance CRM System
 
-This document logs the Master Prompt and key development prompts used during the architectural design, initial commit setup, component modularization, and feature implementation of the **SecureLife Insurance PLC — CRM System**.
+This document logs the Master Prompt and key development prompts used during the architectural design, initial commit setup, component modularization, UI overhaul, and full-stack Supabase database & Vercel API integration of the **SecureLife Insurance PLC: CRM System**.
 
 ---
 
@@ -19,6 +19,10 @@ Key Requirements:
   * Insurance Plan Management with tier eligibility matching
   * User Management (Admin, Advisor, Customer roles)
   * Dashboard with analytics and status overviews
+- Full-Stack Architecture:
+  * Live PostgreSQL Database powered by Supabase.
+  * Vercel Serverless Backend API endpoints (/api/plans, /api/leads, /api/users, /api/quote, /api/health).
+  * Real-time DB sync, async state management, and fallback mechanisms.
 - Full TypeScript & React support with clean modular structure.
 - Deployment readiness & GitHub repository setup with comprehensive README and documentation.
 ```
@@ -72,9 +76,23 @@ Components Updated:
 - LeadManagement.tsx: Data table, pill status dropdowns, hover-reveal actions
 - PlanManagement.tsx: Bento grid, plan cards, sticky create/edit form
 - UserManagement.tsx: Stats cards, team table, advisor performance cards
+```
 
-Cleanup:
-- Added .agents and .agent to .gitignore
+### Iteration 4: Full-Stack Backend & Database Upgrade (Fourth Commit)
+```text
+Upgrade application from frontend-only mock storage into a production-grade full-stack web application:
+1. Supabase PostgreSQL Database Integration:
+   - Create SQL schema (docs/schema.sql) defining 'insurance_plans', 'crm_users', and 'leads' tables with foreign key constraints, checks, default timestamps, and Row Level Security (RLS) policies.
+   - Seed database tables with initial records via Supabase MCP tool execute_sql.
+2. Vercel Serverless Functions (/api/*):
+   - /api/health.ts: API health check and database connectivity endpoint.
+   - /api/plans.ts: CRUD API for insurance plan tiers.
+   - /api/leads.ts: CRUD API for lead sheet entries, status updates, and advisor assignments.
+   - /api/users.ts: Staff directory & advisor API.
+   - /api/quote.ts: Public lead generation API handling "Get a Free Quote" submissions with automatic advisor distribution.
+3. Client API Layer & Data Synchronization:
+   - Built src/lib/supabase.ts and src/lib/api.ts for async Supabase database operations.
+   - Refactored App.tsx, QuoteModal.tsx, LeadManagement.tsx, PlanManagement.tsx, UserManagement.tsx to execute async database mutations with optimistic UI updates and live database synchronization.
 ```
 
 ---
@@ -82,11 +100,10 @@ Cleanup:
 ## 3. Deployment Prompt
 
 ```text
-Deploy the SecureLife Insurance CRM application to a live URL.
+Deploy the SecureLife Insurance CRM application to Vercel connected with GitHub and Supabase.
 Requirements:
 - Build passes with zero TypeScript errors (npm run build)
-- Environment variables set for production
-- Live URL shared in README.md
-- GitHub repository URL included in footer
+- Environment variables configured for Supabase PostgreSQL (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
+- Vercel Serverless API endpoints live (/api/*)
+- Live URL and GitHub repository shared in README.md
 ```
-
